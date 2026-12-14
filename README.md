@@ -94,8 +94,12 @@ runner-eol scan  [PATH]                                 pinned source only; add 
 runner-eol check VERSION...                              EOL schedule for specific versions
 ```
 
-Common flags: `--format table|json|sarif`, `--output FILE`, `--warn-days N` (default 14),
+Common flags: `--format table|json|sarif|markdown`, `--output FILE`, `--warn-days N` (default 14),
 `--fail-on overdue|warning|unknown|none`, `--no-color`.
+
+Use `--format markdown` with `audit` or `scan` for a GitHub-flavored report
+with counts and tables. Set the Action's `format` to `markdown` and
+`output` to a Markdown filename to append that report to the job summary.
 
 ### What `scan` detects
 

@@ -87,6 +87,51 @@ func TestWriteTable(t *testing.T) {
 	}
 }
 
+func TestWriteMarkdown(t *testing.T) {
+	r := fixture(t)
+	r.Pinned[0].Path = "infra|<prod>\nfile"
+	r.Errors = []string{"lookup failed\n## heading"}
+	var buf bytes.Buffer
+	if err := WriteMarkdown(&buf, r); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	for _, want := range []string{
+		"### runner-eol audit acme",
+		"4 runners: 2 overdue, 0 warning, 1 healthy, 1 unknown.",
+		"2 pinned refs: 0 overdue, 1 warning, 1 floating.",
+		"#### Runners by version",
+		"| v2.334.0 | 2 | 1 | OVERDUE |",
+		"#### Pinned references",
+		"| infra&#124;&lt;prod&gt; file:1 | ghcr.io/actions/actions-runner:2.336.0 | WARNING |",
+		"| deploy/values.yaml:9 | ghcr.io/actions/actions-runner:latest | FLOAT |",
+		"- lookup failed ## heading",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("Markdown missing %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "\x1b[") || strings.Contains(out, "\n## heading") {
+		t.Errorf("unexpected ANSI escape or injected heading:\n%s", out)
+	}
+}
+
+func TestWriteMarkdownUnassessedScan(t *testing.T) {
+	r := fixture(t)
+	r.Command = "scan"
+	r.Groups = nil
+	r.Pinned[0].Assessment = nil
+	r.Summary = summarize(r)
+	var buf bytes.Buffer
+	if err := WriteMarkdown(&buf, r); err != nil {
+		t.Fatal(err)
+	}
+	if out := buf.String(); strings.Contains(out, "Runners by version") ||
+		!strings.Contains(out, "| Dockerfile:1 | ghcr.io/actions/actions-runner:2.336.0 | PINNED |") {
+		t.Errorf("unexpected scan output:\n%s", out)
+	}
+}
+
 func TestWriteSARIFIsValidAndActionable(t *testing.T) {
 	var buf bytes.Buffer
 	if err := WriteSARIF(&buf, fixture(t)); err != nil {

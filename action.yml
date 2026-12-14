@@ -31,7 +31,7 @@ inputs:
     required: false
     default: "overdue"
   format:
-    description: "Output format written to `output`: sarif, json or table."
+    description: "Output format written to `output`: sarif, json, table or markdown."
     required: false
     default: "sarif"
   output:
@@ -125,10 +125,14 @@ runs:
         echo "report=$OUTPUT" >> "$GITHUB_OUTPUT"
         echo "exit-code=$code" >> "$GITHUB_OUTPUT"
 
-        {
-          echo '### runner-eol'
-          echo '```'
-          gh runner-eol "${args[@]}" --fail-on none --no-color 2>&1
-          echo '```'
-        } >> "$GITHUB_STEP_SUMMARY" || true
+        if [ "$FORMAT" = "markdown" ] && [ "$code" -le 1 ]; then
+          cat -- "$OUTPUT" >> "$GITHUB_STEP_SUMMARY" || true
+        else
+          {
+            echo '### runner-eol'
+            echo '```'
+            gh runner-eol "${args[@]}" --fail-on none --no-color 2>&1
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" || true
+        fi
         exit $code
