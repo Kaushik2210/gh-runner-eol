@@ -90,7 +90,7 @@ and tells you which runners will stop receiving jobs, and when.`,
 	pf.StringVar(&g.org, "org", "", "organization login")
 	pf.StringVarP(&g.repo, "repo", "R", "", "repository in OWNER/NAME form")
 	pf.StringVar(&g.enterprise, "enterprise", "", "enterprise slug (GHEC)")
-	pf.StringVarP(&g.format, "format", "f", "table", "output format: table, json, sarif")
+	pf.StringVarP(&g.format, "format", "f", "table", "output format: table, json, sarif, markdown")
 	pf.StringVarP(&g.output, "output", "o", "", "write output to file instead of stdout")
 	pf.IntVar(&g.warnDays, "warn-days", 14, "flag versions whose runtime support ends within N days")
 	pf.BoolVar(&g.noColor, "no-color", false, "disable ANSI colors")
@@ -168,12 +168,14 @@ func (g *globals) emit(r *report.Report) error {
 		return report.WriteJSON(w, r)
 	case "sarif":
 		return report.WriteSARIF(w, r)
+	case "markdown":
+		return report.WriteMarkdown(w, r)
 	case "table", "":
 		color := !g.noColor && !toFile && colorEnabled(g.stdout)
 		report.WriteTable(w, r, report.TableOptions{Color: color})
 		return nil
 	default:
-		return fmt.Errorf("unknown format %q (want table, json or sarif)", g.format)
+		return fmt.Errorf("unknown format %q (want table, json, sarif or markdown)", g.format)
 	}
 }
 

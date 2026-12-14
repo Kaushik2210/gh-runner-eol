@@ -51,6 +51,8 @@ func newCheckCmd(g *globals) *cobra.Command {
 				})
 			case "sarif":
 				return fmt.Errorf("check does not support sarif; use audit")
+			case "markdown":
+				return fmt.Errorf("check does not support markdown; use audit or scan")
 			}
 
 			worst := 0
